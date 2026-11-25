@@ -330,9 +330,12 @@ special pieces are listed apart (no standard pack). Shipping to Germany 5.95 EUR
    *Rods*: free-standing 1x1 columns, three layers or more, become round 1x1 plates or bricks (posts, supports).
    *Bars*: a straight run of 4, 5 or 7 cells standing free in its layer (nothing beside, above or below its middle)
    whose ends hold becomes a bar 3L, 4L or 6L on two clip plates - one piece with a stud and a seat at each end only,
-   laid before the bricks. Tiles and rods keep every brick's place, so the cover, the colours and how the model holds
-   do not change (nothing sits on a tile). The manual draws tiles with an inner edge and no studs, a bar as a line
-   between its two clips.
+   laid before the bricks. *Flowers* (for plants; only when named: `--details flowers`, or `all,flowers`): plates
+   with nothing on top in a blossom's colour become 1x1 flower plates with five petals - larger ones split into 1x1s
+   where the model holds as well - and 1x1 plates and rods with nothing on top in green become 1x1 plates with three
+   leaves (plate layers, a coloured input; in the LEGO range). Tiles, rods and flowers keep every brick's place, so
+   the cover, the colours and how the model holds do not change (nothing sits on a tile). The manual draws tiles with
+   an inner edge and no studs, a bar as a line between its two clips, flower and leaf plates in their outline.
    **Artsy mode** (`artsy.py`, `--style artsy`; in the window: *Pieces > Style*): built with craft, not to the last
    cell. Round bodies (a colour, a separate part, or the whole, whose outline stays the same all round one of the grid
    axes) become parts threaded on a Technic axle (`technic.py`: round plates and bricks with axle hole, gears, discs,

@@ -8,8 +8,10 @@ Shaped pieces (`CATALOGUE`, one layer high, in four turns) - families:
     dome      dome corners: a quarter dome (1x1, 2x2) - the corner where curves meet on a round top
     inverted  inverted slopes and curves (upside down: flat studded top, the fall underneath) for overhangs
 
-Details (lego_engine.details) are pieces of this catalogue too - tiles (form "tile": a box without studs) and bars on two
-clip plates (form "bar") - but they are laid by rule, not fitted here: they are not in FAMILIES.
+Details (lego_engine.details) are pieces of this catalogue too - tiles (form "tile": a box without studs), bars on two
+clip plates (form "bar") and the flower and leaf plates (forms "petals" and "leaves": a 1x1 plate whose plan is a
+flower of five petals or three leaves round its stud) - but they are laid by rule, not fitted here: they are not in
+FAMILIES.
 
 Every piece is a height field h(u, v) over its footprint in the piece's own frame: u (0..L cells) runs in the direction
 the piece falls off, v (0..W) across; h is the share of the layer height that is material (0 = none). A normal piece
@@ -46,6 +48,19 @@ SPECIAL = "special"
 TILE_SIZES = ((1, 1), (2, 1), (3, 1), (4, 1), (6, 1), (8, 1), (2, 2), (3, 2), (4, 2), (6, 2))   # (L, W): flat tiles
 BAR_LENGTHS = (4, 5, 7)            # cells a bar piece spans: a clip plate at each end, a bar of 3L, 4L, 6L between
 BAR_HALF = 0.2                     # half the bar's width in cells (a 3.18 mm bar on an 8 mm pitch)
+BOTANICAL = ("flower_1", "leaves_1")  # details: a 1x1 plate as a flower (five petals) or with three leaves
+
+
+def bloom(form: str, theta):
+    """The plan of a flower or leaf plate: its radius at angle theta as a share of the half cell (1 = the cell's
+    edge). Petals: five, the notches between them at 0.56 - still outside the stud (STUD_REACH);
+    leaves: three, round a disc of 0.62."""
+    theta = np.asarray(theta, float)
+    if form == "petals":
+        return 0.78 + 0.22 * np.cos(5.0 * theta)
+    if form == "leaves":
+        return 0.62 + 0.38 * np.clip(np.cos(3.0 * theta), 0.0, None) ** 1.5
+    raise ValueError(form)
 
 
 @dataclass(frozen=True)
@@ -53,14 +68,14 @@ class PieceType:
     key: str            # "curve_3x1"
     family: str         # one of FAMILIES
     label: str          # "curve 3x1" (the parts list; L x W)
-    form: str           # "slope", "curve", "quarter", "round", "dome"
+    form: str           # "slope", "curve", "quarter", "round", "dome", "tile", "bar", "petals", "leaves"
     L: int              # cells along u (the fall, or the radius)
     W: int              # cells along v
     inverted: bool = False
 
     @property
     def rotations(self) -> Tuple[int, ...]:
-        if self.form == "round":
+        if self.form in ("round", "petals", "leaves"):
             return (0,)
         return (0, 1) if self.form in ("tile", "bar") else (0, 1, 2, 3)
 
@@ -90,6 +105,9 @@ class PieceType:
         if self.form == "bar":                       # the clip plates at both ends, the bar along the middle
             end = (u <= 1.0) | (u >= L - 1.0)
             return np.where(end | (np.abs(v - W / 2.0) <= BAR_HALF), 1.0, 0.0)
+        if self.form in ("petals", "leaves"):        # a plate whose plan is a flower round the centre
+            x, y = u - L / 2.0, v - W / 2.0
+            return np.where(np.hypot(x, y) <= 0.5 * bloom(self.form, np.arctan2(y, x)), 1.0, 0.0)
         raise ValueError(self.form)
 
 
@@ -114,6 +132,8 @@ def _catalogue() -> Tuple[PieceType, ...]:
         out.append(PieceType(f"tile_{L}x{W}", "tile", f"tile {W}x{L}", "tile", L, W))
     for L in BAR_LENGTHS:
         out.append(PieceType(f"bar_{L}", "bar", f"bar {L - 1}L on 2 clips", "bar", L, 1))
+    out.append(PieceType("flower_1", "botanical", "flower plate 1x1", "petals", 1, 1))
+    out.append(PieceType("leaves_1", "botanical", "leaf plate 1x1", "leaves", 1, 1))
     return tuple(out)
 
 
@@ -495,6 +515,11 @@ def outline(key: str, pitch: float, height: float, clearance: float = 0.0, n: in
         ends = [(c, c, pitch - c, W * pitch - c), ((L - 1) * pitch + c, c, L * pitch - c, W * pitch - c)]
         return {"op": "bar", "ends": ends, "height": height, "radius": BAR_HALF * pitch,
                 "x0": 0.5 * pitch, "x1": (L - 0.5) * pitch, "yc": W * pitch / 2, "zc": height / 2, "curve": None}
+    if t.form in ("petals", "leaves"):              # the flower's plan round the cell centre, extruded
+        a = np.linspace(0.0, 2.0 * np.pi, 16 * n, endpoint=False)
+        r = (pitch / 2.0 - c) * bloom(t.form, a)
+        poly = [(float(L * pitch / 2 + q * np.cos(x)), float(W * pitch / 2 + q * np.sin(x))) for x, q in zip(a, r)]
+        return {"op": "extrude_z", "poly": poly, "height": height, "curve": None}
     if t.form == "dome":
         R = L * pitch - 2 * c
         rs = np.linspace(1, 0, n * L + 1)

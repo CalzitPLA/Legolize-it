@@ -5,7 +5,7 @@ import trimesh
 
 from lego_engine import LegoSettings, Legolizer
 from lego_engine.analysis import connectivity
-from lego_engine.details import DETAILS, apply, bar_pieces, parse_details
+from lego_engine.details import DETAILS, SET_DETAILS, apply, bar_pieces, parse_details
 from lego_engine.geometry import manifold_mesh, piece_print_solid, piece_solid
 from lego_engine.layout import check_cover, layout_connected
 from lego_engine.shapes import BAR_LENGTHS, TILE_SIZES, TYPES, cell_props
@@ -13,7 +13,7 @@ from lego_engine.system import DEFAULT_SIZES, BrickSystem
 
 
 def test_parse_details():
-    assert parse_details("all") == DETAILS
+    assert parse_details("all") == SET_DETAILS
     assert parse_details("bars, tiles") == ("tiles", "bars")
     assert parse_details("none") == ()
     with pytest.raises(ValueError):

@@ -86,6 +86,15 @@ Read `README.md` (use, pipeline, limits) and `docs/CODEMAP.md` (modules, data fl
   through end-caps) gets none. Thin input faces on a cell boundary make the thin-wall rule fill the layer above too -
   the demo rod got no bar until it lay inside one layer. No tile is larger than 2x6 here, so a 2x8 or 4x4 top stays a
   studded plate. With the window's defaults (shapes on) the surface fit claims round columns before the rods rule.
+- Flowers (2026-11-25, asked for parts like LEGO's botanical sets, "add Botanicals parts to engine"): details
+  "flowers" - forms "petals" (five) and "leaves" (three) in `shapes` (1x1 plates whose plan is `bloom(form, angle)`,
+  extrude_z; a stud and a seat like a round 1x1), keys flower_1 / leaves_1 (LEGO 24866 / 32607,
+  `catalogues.BOTANICAL_DESIGNS`; LEGO range only). Pick a Brick, read 2026-11-25: 24866 "FLOWER 1X1" in 25 colours,
+  32607 "PLANT, W/ PLATE 1X1"; the four-petal 33291 is not sold there (it was the first choice - check the shop). By colour, so `apply(..., colours=)` gets each brick's palette name
+  from the pipeline (`_source_colours` snapped); greens are leaves, `details.NOT_BLOSSOM` (greys, browns, tans, black)
+  neither. Never on by default: "all" and the modes mean `SET_DETAILS` (a red roof is no blossom); with artsy,
+  `--details flowers` adds to the artsy details. A blossom plate on a stem is not split (its 1x1s would fall) - the
+  connectivity check as for the tiles. The 1x1 parts give texture, not the large leaf and petal shapes of the sets.
 - Shaped pieces (2026-11-12): without the per-cell rule (no cell more than 0.05 worse than its brick) inverted slopes
   stuck out of a sphere's equator like blades; pieces holding only each other floated (stacked round corners) - they
   are dropped after the layout. min_gain 0.2 (0.12 filled half-filled cells of flat faces with 1x1 round corners).

@@ -20,7 +20,7 @@ corners, domes) are Legolize it's own shapes, printed; they are not checked agai
 from dataclasses import dataclass
 from typing import Dict, Iterable, List, Optional, Set, Tuple
 
-from .shapes import BAR_LENGTHS, CATALOGUE as SHAPES, FAMILIES, TILE_SIZES
+from .shapes import BAR_LENGTHS, BOTANICAL, CATALOGUE as SHAPES, FAMILIES, TILE_SIZES, TYPES
 
 NOTICE = ("LEGO\u00ae and Technic\u2122 are trademarks of the LEGO Group, which does not sponsor, authorise or endorse "
           "this software. BlueBrixx\u2122 is a trademark of its owner, who is not affiliated with this software either. "
@@ -61,6 +61,8 @@ _LEGO_BRICKS = {"1x1", "1x2", "1x3", "1x4", "1x6", "1x8", "1x10", "1x12", "1x16"
 _LEGO_PLATES = {"1x1", "1x2", "1x3", "1x4", "1x6", "1x8", "1x10", "1x12", "2x2", "2x3", "2x4", "2x6", "2x8", "2x10",
                 "2x12", "4x4", "4x6", "4x8", "4x10", "4x12", "6x6", "6x8", "6x10", "6x12", "8x8"}
 _BLUEBRIXX_FALLBACK = {"1x1", "1x2", "1x3", "1x4", "1x6", "1x8", "2x2", "2x3", "2x4", "2x6", "2x8"}
+# the flower and leaf plates (lego_engine.details "flowers") and the LEGO designs they stand for (facts: part numbers)
+BOTANICAL_DESIGNS = {"flower_1": "24866", "leaves_1": "32607"}
 
 
 def size_id(a: int, b: int) -> str:
@@ -79,6 +81,8 @@ def GROUPS(unit: str = "plate") -> List[Tuple[str, List[Tuple[str, str]]]]:
     out.append(("Tiles", [(f"tile_{L}x{W}", f"tile {W}x{L}") for L, W in TILE_SIZES]))
     out.append(("Rods and bars", [("round_1", f"round {kind} 1x1 (rods)")] +
                 [(f"bar_{L}", f"bar {L - 1}L on two clips (over {L} studs)") for L in BAR_LENGTHS]))
+    out.append(("Flowers and leaves", [(k, TYPES[k].label + (" (five petals)" if k == "flower_1" else " (three leaves)"))
+                                       for k in BOTANICAL]))
     fam_label = {"slope": "Slopes", "curve": "Curved slopes", "round": "Round corners and round bricks",
                  "dome": "Dome corners", "inverted": "Inverted slopes and curves"}
     for fam in FAMILIES:
@@ -118,7 +122,7 @@ def available(name: str, unit: str = "plate") -> Set[str]:
         tiles = {f"tile_{L}x{W}" for L, W in TILE_SIZES}
         bars = {f"bar_{L}" for L in BAR_LENGTHS}
         technic = {k for k, _n, _r in _technic()}
-        return sizes | tiles | bars | {"round_1"} | technic
+        return sizes | tiles | bars | {"round_1"} | technic | set(BOTANICAL)
     return _bluebrixx_sizes(unit)                       # bluebrixx: bricks and plates only (the data has no more)
 
 

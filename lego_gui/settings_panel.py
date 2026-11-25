@@ -14,7 +14,7 @@ from PyQt5 import QtCore, QtWidgets
 
 from lego_engine.mesh_io import UP_AXES
 from lego_engine.pipeline import LegoSettings
-from lego_engine.details import DETAILS
+from lego_engine.details import DETAILS, SET_DETAILS
 from lego_engine.shapes import FAMILIES
 from lego_engine.catalogues import CATALOGUES, SIZES, available, restrict, size_id
 from lego_engine.system import BrickSystem
@@ -29,9 +29,9 @@ MODES = {
     "bricky": dict(label="Bricky - plain bricks, as close to the part as the cells allow", style="exact", shapes=(),
                    special=False, details=(), max_length=8),
     "detailed": dict(label="Detailed - shaped and printed pieces where they fit better, smooth tops", style="exact",
-                     shapes=FAMILIES, special=True, details=DETAILS, max_length=8),
+                     shapes=FAMILIES, special=True, details=SET_DETAILS, max_length=8),
     "artsy": dict(label="Artsy - built with craft: axle stacks, printed details, symmetry, larger parts", style="artsy",
-                  shapes=(), special=False, details=DETAILS, max_length=12,
+                  shapes=(), special=False, details=SET_DETAILS, max_length=12,
                   artsy_symmetry=True, artsy_axles=True, artsy_printed=True),
 }
 MODE_TIPS = {
@@ -228,9 +228,11 @@ class SettingsPanel(QtWidgets.QWidget):
                 ("tiles", "tiles", "plates with nothing on top become tiles: smooth tops (plate layers only)"),
                 ("rods", "rods", "free-standing 1x1 columns (3 layers or more) become round 1x1 plates or bricks"),
                 ("bars", "bars", "free-standing straight runs of 4, 5 or 7 cells become a bar (3L, 4L, 6L) held by a "
-                                 "clip plate at each end"))):
+                                 "clip plate at each end"),
+                ("flowers", "flowers", "for plants: tops in a blossom's colour become 1x1 flower plates, 1x1 tops in "
+                                       "green leaf plates (plate layers, a coloured input) - off in every mode"))):
             box = QtWidgets.QCheckBox(label)
-            box.setChecked(True)
+            box.setChecked(key in SET_DETAILS)
             box.setToolTip(tip + " - for a set-like look (lego_engine.details)")
             box.toggled.connect(lambda _v: self.changed.emit("layout"))
             self.detail_checks[key] = box

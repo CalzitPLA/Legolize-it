@@ -75,7 +75,9 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--no-artsy-printed", action="store_true", help="--style artsy: no printed detail pieces")
     ap.add_argument("--details", default="none",
                     help="parts for a set-like look (lego_engine.details): a list of tiles (smooth tops, plate layers), "
-                         "rods (round 1x1 columns), bars (on clips, for free-standing runs), or all, or none (default)")
+                         "rods (round 1x1 columns), bars (on clips, for free-standing runs), flowers (flower and leaf "
+                         "plates on blossoms and leaves, by colour - for plants), or all (tiles, rods, bars), or none "
+                         "(default)")
     ap.add_argument("--special", nargs="?", type=float, const=0.3, default=None, metavar="TOL",
                     help="special pieces (the input's exact shape) where the best brick or piece leaves more than TOL "
                          "of a cell wrong (the bare flag: 0.3)")

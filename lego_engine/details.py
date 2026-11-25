@@ -7,10 +7,14 @@ fitted to the part's surface (lego_engine.shapes fits slopes and curves):
     bars   straight runs standing free in a layer (nothing beside, above or below the middle cells) become a bar held by
            a clip plate at each end - bar 3L, 4L or 6L over 4, 5 or 7 cells (lego_engine.shapes.BAR_LENGTHS); laid
            before the bricks, as pieces with a stud and a seat at each end only
+    flowers for flowers and plants (plate layers, a coloured input): plates with nothing on top in a blossom's colour
+           become 1x1 flower plates (five petals) - larger ones split into 1x1s where the model holds as well - and
+           1x1 plates and rods with nothing on top in a leaf's colour become 1x1 leaf plates (three leaves). Off unless
+           asked for (a red roof is no blossom): not in SET_DETAILS, the details of the window's modes and artsy mode.
 
 `bar_pieces(occ, free)` -> pieces for lego_engine.layout; `apply(model, details, unit)` -> (model with tiles and rods,
-counts). Tiles and rods keep every brick's place: the cover, the colours and how the model holds stay as they were
-(nothing sits on a tile; a round 1x1 has its stud and its seat).
+counts). Tiles, rods and flowers keep every cell's place: the cover, the colours and how the model holds stay as they
+were (nothing sits on a tile; a round 1x1, a flower and a leaf plate have their stud and their seat).
 """
 from __future__ import annotations
 
@@ -21,8 +25,14 @@ import numpy as np
 from .layout import Brick, BrickModel
 from .shapes import BAR_LENGTHS, TYPES, cell_props
 
-DETAILS = ("tiles", "rods", "bars")
+DETAILS = ("tiles", "rods", "bars", "flowers")
+SET_DETAILS = ("tiles", "rods", "bars")         # the set-like look: what the window's modes and artsy mode switch on
 ROD_MIN = 3
+# flowers: the palette's greens are leaves; these are neither leaves nor blossoms (pots, soil, stones, wood); any other
+# colour is a blossom
+LEAF_COLOURS = {"green", "dark_green", "lime"}
+NOT_BLOSSOM = {"black", "light_grey", "dark_grey", "tan", "dark_tan", "reddish_brown", "medium_nougat", "light_nougat",
+               "nougat", "light_bluish_grey", "dark_bluish_grey", "sand_blue", "pearl_gold", "flat_silver"}
 
 
 def parse_details(text) -> Tuple[str, ...]:
@@ -33,8 +43,8 @@ def parse_details(text) -> Tuple[str, ...]:
     items = [str(x).strip().lower() for x in items if str(x).strip()]
     if items in (["none"], ["off"], []):
         return ()
-    if "all" in items:
-        return DETAILS
+    if "all" in items:                                  # the set-like details; flowers only when named
+        items = [d for d in items if d != "all"] + list(SET_DETAILS)
     bad = [x for x in items if x not in DETAILS]
     if bad:
         raise ValueError(f"unknown details {bad}: choose from {', '.join(DETAILS)}, all or none")
@@ -92,9 +102,10 @@ def bar_pieces(occ: np.ndarray, free: np.ndarray = None, lengths: Iterable[int] 
     return sorted(out, key=lambda pc: (pc[0].layer, pc[0].j, pc[0].i))
 
 
-def apply(model: BrickModel, details: Iterable[str], unit: str, off=()) -> Tuple[BrickModel, Dict[str, int]]:
-    """Tiles and rods on a laid model (see the module docstring): (the new model, {"tiles": n, "rods": n}). `off`:
-    parts switched off (ids, lego_engine.catalogues: "round_1" - no rods, "tile_4x2" ...)."""
+def apply(model: BrickModel, details: Iterable[str], unit: str, off=(), colours=None) -> Tuple[BrickModel, Dict[str, int]]:
+    """Tiles, rods and flowers on a laid model (see the module docstring): (the new model, {"tiles": n, "rods": n,
+    "flowers": n, "leaves": n}). `off`: parts switched off (ids, lego_engine.catalogues: "round_1" - no rods,
+    "tile_4x2", "flower_1" ...). `colours`: the palette name of every brick (flowers need them; None: no flowers)."""
     details = tuple(details)
     off = set(off)
     if "round_1" in off:
@@ -108,6 +119,8 @@ def apply(model: BrickModel, details: Iterable[str], unit: str, off=()) -> Tuple
     studs = np.ones(occ.shape, bool) if model.stud_cells is None else model.stud_cells.copy()
     seats = np.ones(occ.shape, bool) if model.seat_cells is None else model.seat_cells.copy()
     counts = {"tiles": 0, "rods": 0}
+    if "flowers" in details:
+        counts.update(flowers=0, leaves=0)
 
     def put(n, key, rot):
         b = bricks[n]
@@ -141,6 +154,60 @@ def apply(model: BrickModel, details: Iterable[str], unit: str, off=()) -> Tuple
                         counts["rods"] += 1
                 k = e
     ids = model.ids
+    if "flowers" in details and unit == "plate" and colours is not None:
+        ids = ids.copy()
+        names = list(colours)
+
+        def open_top(b):
+            return b.layer + 1 >= nz or not occ[b.i:b.i + b.w, b.j:b.j + b.d, b.layer + 1].any()
+
+        split: Dict[int, List[int]] = {}
+        for n, b in enumerate(list(bricks)):
+            if not (b.is_brick or b.kind == "round_1") or not open_top(b):
+                continue
+            c = names[n]
+            if c in LEAF_COLOURS and b.w == 1 and b.d == 1 and "leaves_1" not in off:
+                put(n, "leaves_1", 0)
+                counts["leaves"] += 1
+            elif c not in LEAF_COLOURS and c not in NOT_BLOSSOM and "flower_1" not in off:
+                if b.w == 1 and b.d == 1:
+                    put(n, "flower_1", 0)
+                    counts["flowers"] += 1
+                elif b.is_brick:
+                    split.setdefault(b.layer, []).append(n)
+        if split:                           # larger blossom plates: 1x1 flower plates where the model holds as well
+            from .analysis import connectivity
+
+            def held_f(bs):
+                m = BrickModel(bs, ids, model.sizes, model.layer_axis, studs, seats, {}, list(model.assemblies))
+                c = connectivity(m)
+                return c["groups"], len(c["floating"])
+
+            ref = held_f(bricks)
+            for k in sorted(split, reverse=True):
+                saved = (list(bricks), list(names), ids.copy(), studs.copy(), seats.copy())
+                added = 0
+                for n in split[k]:
+                    b = bricks[n]
+                    for q, (a, c2) in enumerate((a, c2) for a in range(b.w) for c2 in range(b.d)):
+                        t = Brick(b.layer, b.i + a, b.j + c2, 1, 1, "flower_1", 0)
+                        if q == 0:
+                            bricks[n] = t
+                            m = n
+                        else:
+                            bricks.append(t)
+                            names.append(names[n])
+                            m = len(bricks) - 1
+                        ids[t.i, t.j, k] = m
+                        st, se = cell_props("flower_1", 0)
+                        studs[t.i, t.j, k], seats[t.i, t.j, k] = st[0, 0], se[0, 0]
+                        added += 1
+                now = held_f(bricks)
+                if now[0] > ref[0] or now[1] > ref[1]:
+                    bricks[:], names[:], ids[...], studs[...], seats[...] = (saved[0], saved[1], saved[2], saved[3],
+                                                                             saved[4])
+                else:
+                    counts["flowers"] += added
     if "tiles" in details and unit == "plate":
         split_by_layer: Dict[int, List[int]] = {}
         for n, b in enumerate(list(bricks)):

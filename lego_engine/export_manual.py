@@ -91,6 +91,11 @@ def _plan(model, k: int, colours: np.ndarray, unit_cm: float, special_no: Dict[i
         elif t is not None and t.form == "round":
             lines.append(rf"\filldraw[fill={col}, draw=black, line width=0.5pt] ({b.i + b.w / 2:.2f},"
                          rf"{b.j + b.d / 2:.2f}) circle ({b.w / 2 - 0.06:.2f});")
+        elif t is not None and t.form in ("petals", "leaves"):        # the flower's plan: petals or leaves
+            from .shapes import outline
+            poly = outline(b.kind, 1.0, 1.0, 0.06, n=4)["poly"]
+            pts = " -- ".join(f"({b.i + x:.3f},{b.j + y:.3f})" for x, y in poly)
+            lines.append(rf"\filldraw[fill={col}, draw=black, line width=0.5pt] {pts} -- cycle;")
         elif t is not None and t.form == "bar":                       # two clip plates, the bar between them
             (ax, ay), (ex, ey) = (b.i, b.j), (b.i + b.w - 1, b.j + b.d - 1)
             lines.append(rf"\draw[black, line width=3.2pt] ({ax + 0.5},{ay + 0.5}) -- ({ex + 0.5},{ey + 0.5});")

@@ -61,7 +61,8 @@ class LegoSettings:
     recolour: Tuple[Tuple[str, str], ...] = ()   # source colours: palette colour -> the one to build it in (after
                                            # snapping; e.g. a model in two colours, to share packs with others)
     details: Tuple[str, ...] = ()          # lego_engine.details.DETAILS: tiles (smooth tops), rods (round 1x1
-                                           # columns), bars (on clips, for free-standing runs); () = none
+                                           # columns), bars (on clips, for free-standing runs), flowers (flower and
+                                           # leaf plates on blossoms and leaves, by colour); () = none
     style: str = "exact"                   # "exact": as close to the part as the cells allow; "artsy": built with
                                            # craft (lego_engine.artsy - axle stacks, printed details, symmetry)
     artsy_symmetry: str = "auto"           # artsy: mirror planes where the part nearly has them ("auto") or "off"
@@ -305,8 +306,9 @@ class Legolizer:
             occ = occ | art.printed
         from .details import apply as apply_details, bar_pieces, parse_details
         details = parse_details(settings.details)
-        if art is not None and not details:
-            details = ("tiles", "rods", "bars")         # artsy: the details on
+        if art is not None and set(details) <= {"flowers"}:
+            from .details import SET_DETAILS
+            details = SET_DETAILS + details             # artsy: the details on (flowers only when asked for)
         if "bars" in details:
             laid = np.zeros_like(occ)
             for b, _st, _se in pieces:
@@ -336,7 +338,16 @@ class Legolizer:
                                                                   colour_sizes, art, mesh, placed, grid)
         detail_counts = {}
         if details:
-            model, detail_counts = apply_details(model, details, settings.unit, off)
+            names = None
+            if "flowers" in details:                     # flowers go by colour: each brick's palette colour
+                pre = self._source_colours(model, cell_colours, settings)
+                if pre is None or cell_colours[1] is None:
+                    self.say("flowers: the input has no colours (or they are not snapped) - no flower or leaf plates")
+                else:
+                    names = [NAMES[k] for k in snap_index(pre)]
+                if settings.unit != "plate":
+                    self.say("flowers: flower and leaf plates are plates - only in plate layers")
+            model, detail_counts = apply_details(model, details, settings.unit, off, colours=names)
             detail_counts["bars"] = sum(1 for b in model.bricks if b.kind.startswith("bar_"))
         if any(b.is_special for b in model.bricks):
             from .geometry import manifold_mesh, special_solid
