@@ -166,6 +166,7 @@ cat > "$BIN/legolize-it" <<LAUNCHER
 #   legolize-it uninstall [--purge]                                       remove it (--purge: caches, server list)
 #   legolize-it server list|add HOST PATH|check HOST|sync HOST            runs on servers over ssh
 #   legolize-it shop crawl | order NAME=result.json ... --lang de          BlueBrixx part packs: catalogue, order list
+#   legolize-it leocad search TEXT | info ID | stats | build                the LeoCAD catalogue: every part in its library
 ROOT="$ROOT"
 PY="$VENV/bin/python"
 export PYTHONPATH="\$ROOT\${PYTHONPATH:+:\$PYTHONPATH}"
@@ -176,8 +177,9 @@ case "\${1:-}" in
   uninstall) shift; exec "\$ROOT/install.sh" --uninstall --venv "$VENV" "\$@" ;;
   server) shift; exec "\$PY" -m lego_engine.remote "\$@" ;;
   shop) shift; exec "\$PY" -m lego_engine.shop "\$@" ;;
+  leocad) shift; exec "\$PY" -m lego_engine.ldraw_catalogue "\$@" ;;
   --help-window) exec "\$PY" -m lego_gui --help ;;
-  -h|--help) sed -n '3,9p' "\$0" | sed 's/^# \{0,1\}//'
+  -h|--help) sed -n '3,10p' "\$0" | sed 's/^# \{0,1\}//'
              "\$PY" -c 'from lego_engine.catalogues import NOTICE; print(); print(NOTICE)'; exit 0 ;;
 esac
 exec "\$PY" -m lego_gui "\$@"

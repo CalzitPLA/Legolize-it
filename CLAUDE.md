@@ -18,7 +18,12 @@ Read `README.md` (use, pipeline, limits) and `docs/CODEMAP.md` (modules, data fl
 - Command line: `python3 -m lego_engine part.step --studs 24 --unit plate --shapes all --special --stl layers --fcstd
   --manual --out DIR [--png P] [--server HOST]`; servers: `python3 -m lego_engine.remote list|add|check|sync`.
 - Logo: `python3 packaging/logo/make_logo.py` (~1.5 min; `--quick` for a 512 px look).
-- Installed: `legolize-it`, `legolize-it cli ...`, `legolize-it check`, `legolize-it shop crawl|order ...`.
+- Installed: `legolize-it`, `legolize-it cli ...`, `legolize-it check`, `legolize-it shop crawl|order ...`,
+  `legolize-it leocad search|info|stats|build` (the launcher gets `leocad` from install.sh: re-run it once).
+- LeoCAD catalogue: `python3 -m lego_engine.ldraw_catalogue search|info|stats`; the bundled snapshot
+  `lego_engine/data/leocad_catalogue.json.gz` is rebuilt with `build --out lego_engine/data/leocad_catalogue.json.gz`
+  only when asked (~20 s; same bytes for the same library on the same day - the date is in it). `docs/WISSEN.html`: the minibau handbook (German, copied
+  from the Acquise project; its local paths and the kit's price left out).
 - Buying (BlueBrixx): a dated snapshot of the catalogue is in the repository (`lego_engine/data/
   bluebrixx_catalogue.json`, used when there is no own crawl - the user wants it so others need not load the shop's
   servers; refresh it from a new `python3 -m lego_engine.shop crawl` only when asked), then `--cheapest --order de`
@@ -26,6 +31,13 @@ Read `README.md` (use, pipeline, limits) and `docs/CODEMAP.md` (modules, data fl
   for one order over several builds.
 
 ## Facts measured here (don't re-derive)
+
+- LeoCAD's library here (2026-12-06) is Debian's `ldraw-parts-free` 2502+dfsg: 18,297 files in parts/, every one CC
+  BY 4.0, 15,077 visible (not "~"/"_", not moved), all subfiles found. It lacks parts that may not be passed on - plate
+  8x8 (41539), gears 24/40 (3648, 3649), axles 5/7 (32073, 44294), several big bricks - so they are outside the
+  "leocad" range. Pick a Brick design numbers (technic.py) are not always LDraw numbers: `TECHNIC_LDRAW`. Boxes: a
+  subfile's 8 corners overestimate round parts turned by 45 degrees (60474 came out 4.35 studs wide); extreme points
+  along 26 directions give 4 x 4 exactly.
 
 - Fill fraction by winding number (libigl `fast_winding_number`, 200k points in 35 ms), sub-sampled per cell. Bodies
   must be oriented outward (a body with inward normals counts -1 and vanishes); overlapping bodies are fine (union).

@@ -49,10 +49,11 @@ def build_parser() -> argparse.ArgumentParser:
                          "profiles); all (or the bare flag): every cell the surface passes; off")
     ap.add_argument("--sizes", default=None, help="brick sizes, e.g. 1x2,2x4 (default: "
                     + ",".join(f"{a}x{b}" for a, b in DEFAULT_SIZES) + ", or the range's)")
-    ap.add_argument("--range", choices=("standard", "lego", "bluebrixx"), default=None, dest="parts_range",
+    ap.add_argument("--range", choices=("standard", "lego", "bluebrixx", "leocad"), default=None, dest="parts_range",
                     help="the parts' range: standard (every part, to print), lego (what LEGO sells single), "
-                         "bluebrixx (the brick and plate sizes of its part packs) - sizes and parts outside it are "
-                         "left out (lego_engine.catalogues)")
+                         "bluebrixx (the brick and plate sizes of its part packs), leocad (the parts LeoCAD's library "
+                         "has - the whole catalogue: python3 -m lego_engine.ldraw_catalogue) - sizes and parts "
+                         "outside it are left out (lego_engine.catalogues)")
     ap.add_argument("--parts-off", default="none", help="single parts to leave out, e.g. gear_24,tile_2x6,bar_7,2x3 "
                     "(--list-parts)")
     ap.add_argument("--list-parts", action="store_true", help="list every part's id (and which ranges have it), "

@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>minibau – Handbuch: vom Wahrzeichen zum Klemmbaustein-Bausatz</title>
+<style>
+  :root { --ink: #1d232a; --mute: #5b6670; --line: #d9dee3; --bg: #fbfaf7; --acc: #8a3b12; --ok: #2c6e3f; --warn: #9a5b00; --bad: #a3221b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 "Inter", "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 24px 80px; }
+  h1 { font-size: 2rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+  h2 { font-size: 1.35rem; margin: 44px 0 10px; padding-top: 12px; border-top: 2px solid var(--ink); }
+  h3 { font-size: 1.05rem; margin: 24px 0 6px; }
+  p, li { max-width: 80ch; }
+  .sub { color: var(--mute); margin: 0 0 20px; }
+  code, pre { font: 0.88em/1.45 "JetBrains Mono", "DejaVu Sans Mono", monospace; }
+  code { background: #eef0f2; padding: 1px 4px; border-radius: 3px; }
+  pre { background: #1f262d; color: #e8ecef; padding: 12px 14px; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; color: inherit; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 16px; font-size: 0.94rem; }
+  th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  th { background: #eef0f2; }
+  nav { columns: 2; column-gap: 32px; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 12px 18px; }
+  nav a { color: var(--ink); text-decoration: none; display: block; padding: 1px 0; }
+  nav a:hover { color: var(--acc); }
+  .box { border-left: 4px solid var(--acc); background: #fff; padding: 10px 14px; margin: 14px 0; border-radius: 0 6px 6px 0; }
+  .box.ok { border-color: var(--ok); } .box.warn { border-color: var(--warn); } .box.bad { border-color: var(--bad); }
+  .flow { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 14px 0; padding: 0; list-style: none; }
+  .flow li { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; font-size: 0.9rem; }
+  .flow b { display: block; color: var(--acc); }
+  .nr { counter-reset: s; list-style: none; padding-left: 0; }
+  .nr > li { counter-increment: s; position: relative; padding-left: 42px; margin: 0 0 18px; }
+  .nr > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%;
+                     background: var(--ink); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 0.9rem; }
+  .tag { display: inline-block; font-size: 0.75rem; padding: 0 6px; border-radius: 3px; background: #eef0f2; color: var(--mute); }
+  footer { margin-top: 48px; color: var(--mute); font-size: 0.85rem; }
+  @media print { body { background: #fff; } nav { columns: 2; } h2 { break-before: auto; } pre { white-space: pre-wrap; } }
+</style>
+</head>
+<body>
+<main>
+<h1>minibau – Handbuch</h1>
+<p class="sub">Vom Wahrzeichen zum verkaufsfertigen Klemmbaustein-Minibausatz: Arbeitsablauf, Regeln und Lehren aus dem
+Bausatz der Sparrenburg (Bielefeld). Stand 6. Dezember 2026. Gilt für die nächsten rund 30 Mini-Modelle.</p>
+<p class="sub" style="border-left:3px solid var(--acc);padding-left:10px">In diesem Repository als Hintergrundwissen: das Handbuch des Pakets <b>minibau</b> (Wahrzeichen → geprüfter Klemmbaustein-Minibausatz mit LDraw-Datei, Noppenprüfung, Blender-Renders und LaTeX-Bauanleitung). Das Paket selbst ist nicht Teil dieses Repositorys; Befehle wie <code>mb.py</code> beziehen sich darauf. Den vollständigen LDraw-/LeoCAD-Teilekatalog gibt es hier über <code>lego_engine.ldraw_catalogue</code>.</p>
+
+<nav>
+  <a href="#ueberblick">1 Überblick</a>
+  <a href="#ablauf">2 Arbeitsablauf Schritt für Schritt</a>
+  <a href="#massstab">3 Maßstab und Grundfläche</a>
+  <a href="#ldraw">4 LDraw-Wissen</a>
+  <a href="#teile">5 Teile-Wissen</a>
+  <a href="#entwurf">6 Entwurfsregeln</a>
+  <a href="#pruefung">7 Die Prüfung</a>
+  <a href="#gegenprobe">8 Gegenprobe</a>
+  <a href="#nicht">9 Was nicht geprüft wird</a>
+  <a href="#schritte">10 Bauschritte und Beutel</a>
+  <a href="#render">11 Renders mit Blender</a>
+  <a href="#export">12 Exporte, Anleitung, Kalkulation, Webseite</a>
+  <a href="#recht">13 Ehrlichkeit und offene Rechtsfragen</a>
+  <a href="#checkliste">14 Checkliste neues Wahrzeichen</a>
+  <a href="#konfig">15 projekt.json</a>
+  <a href="#kennzahlen">16 Kennzahlen Sparrenburg</a>
+</nav>
+
+<h2 id="ueberblick">1 Überblick</h2>
+<p>Das Paket <code>minibau</code> (Ordner <code>Minibau/</code>) fasst die Werkzeugkette zusammen, mit der der
+Sparrenburg-Bausatz entstanden ist. Ein Modell ist eine Liste von Teilen (LDraw-Teilenummer, Farbe, Lage, Drehung,
+Gruppe). Alles Weitere – Prüfung, Bauschritte, Bilder, Stückliste, Anleitung, Preis – wird aus dieser Liste erzeugt.
+Nur der Entwurf (<code>entwurf.py</code>) ist für jedes Wahrzeichen eigene Handarbeit.</p>
+<ul class="flow">
+  <li><b>Quellen</b>OSM, LoD2, LiDAR, DGM, Fotos</li>
+  <li><b>Plan</b>Raster 32 × 24 Noppen</li>
+  <li><b>Entwurf</b><code>entwurf.py</code> → modell.json</li>
+  <li><b>Prüfung</b><code>pruefe</code> + <code>gegenprobe</code></li>
+  <li><b>Bauschritte</b><code>schritte</code>, Beutel</li>
+  <li><b>Renders</b><code>render</code>, Blender</li>
+  <li><b>Exporte</b>LDraw .ldr, Stückliste, BrickLink-XML</li>
+  <li><b>Anleitung</b>LaTeX-PDF mit Schrittbildern</li>
+  <li><b>Kalkulation</b>Preisspannen</li>
+  <li><b>Produktblatt / E-Mail</b>der Nutzer versendet selbst</li>
+</ul>
+<pre><code>PY=python3                               # ein Python mit numpy und Pillow (Renders: Blender 4.x)
+$PY -I Minibau/mb.py alles  PROJEKT      # Entwurf + Schritte + Prüfung + Gegenprobe
+$PY -I Minibau/mb.py render PROJEKT hero --samples 16
+$PY -I Minibau/tests/test_minibau.py     # Tests (Sparrenburg wird exakt reproduziert)</code></pre>
+
+<h2 id="ablauf">2 Arbeitsablauf Schritt für Schritt</h2>
+<ol class="nr">
+<li><b>Quellen sammeln.</b> Umriss aus OpenStreetMap (Way/Relation des Bauwerks), Gebäude aus LoD2 (NRW: Geobasis),
+Höhen von Türmen aus LiDAR/DOM, Gelände aus dem DGM1. Fotos für Farben und Details. Jede Quelle mit Kennung notieren
+(<code>projekt.json "quellen"</code>). Daten, die der Entwurf braucht, einmal auf das Noppenraster abtasten und in
+<code>daten/</code> ablegen (Sparrenburg: <code>daten/dgm_hoehen.json</code>, Mittel aus 3 × 3 Stichproben je Zelle,
+Helfer <code>raster_mittel</code>). So ist der Entwurf ohne die großen Rohdaten reproduzierbar.</li>
+<li><b>Plan zeichnen.</b> Maßstab festlegen (<a href="#massstab">Abschnitt 3</a>), Grundfläche wählen, das Bauwerk im
+Modellrahmen auf das Raster legen. Im Entwurf wird der Plan als Zeichenraster geführt (<code>Modell.run</code>,
+<code>Modell.mark</code>): z. B. <code>O</code> Außenmauer, <code>i</code> innere Stützreihe, <code>R</code> Rondell,
+<code>#</code> Hof (von <code>innen_fuellen</code> automatisch), <code>-</code> Namensleiste, <code>.</code> Gelände.
+<code>Modell.plan_text()</code> druckt ihn zur Kontrolle.</li>
+<li><b>Entwerfen</b> (<code>entwurf.py</code>, Funktion <code>baue(projekt)</code>). Grundplatten, Namensleiste, dann
+ein Voxelmodell mit Rollen (Mauer außen/innen, Gelände, Deck, Füllung, Brüstung) und daraus Lage für Lage Teile:
+<code>pack</code> für Flächen, <code>wall_course</code> für einreihige Mauern, <code>stuetzen</code> unter
+Deckplatten, <code>tree</code> für Bäume, Details von Hand mit <code>put</code>. Befehl:
+<code>mb.py entwurf PROJEKT</code>.</li>
+<li><b>Prüfen</b> (<code>mb.py pruefe PROJEKT</code>): Kollisionen, Verbindungen, ein Stück, Bauabfolge, Kippen.
+Fehler im Entwurf beheben, nicht im Prüfer. Danach <b>Gegenprobe</b> (<code>mb.py gegenprobe PROJEKT --erzeugen</code>):
+jedes Fehlermodell muss durchfallen. Erst dann darf „0 Fehler“ etwas bedeuten.</li>
+<li><b>Bauschritte und Beutel</b> (<code>mb.py schritte PROJEKT</code>) aus dem Plan in <code>projekt.json</code>.
+Danach noch einmal prüfen: die Bauabfolge wird erst mit Schritten geprüft.</li>
+<li><b>Renders</b> (<code>mb.py decals</code>, dann <code>mb.py render PROJEKT VIEW</code>): Ansichten hero, front,
+right, back, left, top, detail; für die Anleitung <code>step</code> mit <code>--bis N --hervorheben N</code>.
+Erst kleine Vorschauen mit wenig Samples, große Bilder erst am Ende. Jedes Bild ansehen.</li>
+<li><b>Exporte</b> (<code>mb.py parts</code>, <code>ldraw</code>): LDraw-Datei mit <code>0 STEP</code> je Bauschritt
+(zum Nachbauen in Studio/LeoCAD), Stückliste (HTML, CSV als Maschinendaten), BrickLink-Wanted-List (XML, BrickLink-Nummern
+und -Farben aus <code>teile.TEILE</code>/<code>FARBEN</code>). Danach <b><code>mb.py rueckpruefung</code></b>: die
+veröffentlichte .ldr-Datei zurücklesen und prüfen.</li>
+<li><b>Bauanleitung</b> (<code>mb.py teilbilder</code>, <code>schrittbilder</code>, <code>endbilder</code>, dann
+<code>guide</code>): LaTeX-PDF mit Deckblatt-Render, Beuteln, je Schritt ein Bild (neue Teile farbig, frühere blass) mit
+Teilekasten und Schritttitel, Stückliste mit Bildern.</li>
+<li><b>Kalkulation</b> (<code>mb.py price</code>): Marktvergleich (LEGO- und BlueBrixx-Sets mit URL und Datum),
+Zukauf-Preis für das Muster aus dem BlueBrixx-Katalog, Serienkosten nach Gewicht als Spanne, Druck, Verpackung,
+Logistik, Einmalkosten (Muster, EN 71/CE, EAN, LUCID), Szenarien nach Auflage. Immer als Rechnung mit Annahmen ausweisen.</li>
+<li><b>Produktblatt, Webseite und E-Mail.</b> Das Produktblatt entsteht mit der Kalkulation (PDF, Renders als Render
+gekennzeichnet, Maße, Teilezahl, offene Punkte); <code>mb.py web</code> baut die Unterseite ohne Preise. E-Mails öffnet der Nutzer im Mailprogramm und versendet selbst; Uploads nur auf sein
+ausdrückliches Wort. Auf der Website steht der Bausatz höchstens als eine dezente Zeile (Website ist
+nicht-kommerziell, keine Finanzierungsbitten). Immer „Klemmbausteine“ schreiben, nie „LEGO-Modell“.</li>
+</ol>
+
+<h2 id="massstab">3 Maßstab und Grundfläche</h2>
+<table>
+<tr><th>Größe</th><th>Sparrenburg</th><th>Bemerkung</th></tr>
+<tr><td>Grundfläche</td><td>32 × 24 Noppen (2 × Platte 16 × 16 + 2 × Platte 8 × 16)</td><td>ca. 25,6 × 19,2 cm</td></tr>
+<tr><td>waagerecht</td><td>1 Noppe = 7 m (1 : 875)</td><td>1 Noppe = 8 mm</td></tr>
+<tr><td>senkrecht</td><td>1 Platte = 2 m</td><td>1 Platte = 3,2 mm entspräche 875 × 3,2 mm = 2,8 m; sie steht für 2 m → Überhöhung 2,8 / 2 = 1,4, wie bei Architektur-Sets</td></tr>
+<tr><td>Gelände</td><td>4 m je Platte, 156 m ü. NHN → Platte 2, begrenzt auf Platte 2–4</td><td>Gelände stärker gestaucht als das Bauwerk</td></tr>
+<tr><td>vorn</td><td>Z = 0 zeigt zur Stadt (Nordost)</td><td>die Schauseite liegt vorn, Namensleiste Z 0–1</td></tr>
+</table>
+<p>Vorgehen: Grundfläche so wählen, dass das Bauwerk mit Rand und etwas Gelände passt; dann den waagerechten Maßstab
+daraus ableiten. Layout aus dem OSM-Umriss, Gebäudehöhen aus LoD2, Turmhöhen aus LiDAR, Gelände aus dem DGM. Eine
+Platte Höhe gilt als Lage <code>Y</code>; die Grundplatten liegen auf Lage 0.</p>
+
+<h2 id="ldraw">4 LDraw-Wissen</h2>
+<ul>
+<li><b>Achsen:</b> y zeigt nach <b>unten</b>; der Ursprung eines Teils liegt <b>oben auf dem Körper</b> (bei Steinen
+und Platten in der Mitte der Oberseite, die Noppen ragen bis y = −4 heraus). 1 Noppe = 20 LDU, 1 Platte = 8 LDU,
+1 Stein = 24 LDU. Blender: (x, y, z)<sub>LDraw</sub> → (x, z, −y).</li>
+<li><b>Noppen</b> werden rekursiv aus den Primitiven <code>stud*.dat</code> gelesen (Oberseite, y ≈ 0),
+<b>Röhren / Aufnahmen</b> der Unterseite aus <code>stud4*.dat</code>. Hohle Unterseiten bekommen zusätzlich ein
+Gegenstück je Rasterzelle (<code>cells</code>), außer bei Teilen in <code>NO_HOLLOW</code>.</li>
+<li><b>Umbenannte Teile:</b> 3023 → 3023b, 4032 → 4032a, 4073 → 6141, 3040 → 3040b, 3044 → 3044b, 3957 → 3957a,
+30367 → 30367a/b/c. Die alte Nummer liegt in der Bibliothek nur als „<code>0 ~Moved to …</code>“-Verweis;
+<code>teile.ldraw_id()</code> folgt ihm. Im Modell immer die neue Nummer verwenden. <b>553b fehlt</b> in der
+Bibliothek ganz.</li>
+<li><b>BrickLink-Nummern weichen ab</b> (zweites Feld in <code>teile.TEILE</code>, z. B. 3023b → 3023, 6141 → 4073,
+4032a → 4032). Farben: LDraw-Code → deutscher Name, BrickLink-Farbnummer, sRGB (<code>teile.FARBEN</code>).</li>
+<li>Bibliothekspfad: <code>MINIBAU_LDRAW</code> oder <code>teile.set_library()</code>; Standard ist die Bibliothek
+im Adventskalender-Projekt.</li>
+</ul>
+
+<h2 id="teile">5 Teile-Wissen</h2>
+<table>
+<tr><th>Teil</th><th>Wissen</th></tr>
+<tr><td>18674 Rundplatte 2 × 2 mit Mittelnoppe</td><td>hat eine echte Mittelröhre: sitzt auf <b>einer</b> Noppe.</td></tr>
+<tr><td>4740 Schale 2 × 2</td><td>hat eine Mittelaufnahme: sitzt auf der Mittelnoppe von 18674.</td></tr>
+<tr><td>3941 Rundstein 2 × 2, 30367</td><td>Mitte mit <b>Achsloch</b>: hält <b>nicht</b> auf einer einzelnen Noppe.
+Die LDraw-Datei enthält dort trotzdem ein <code>stud4a</code>-Primitiv; der Prüfer meldet deshalb „hält nur mit dem
+Achsloch auf 1 Noppe“ als Fehler (<code>teile.ACHSLOCH</code>). Auf vier Noppen gestapelt (Turmschaft) ist 3941 in Ordnung.</td></tr>
+<tr><td>Baum</td><td>Stamm 1 × 1 rund (3062b, klein 6141) auf einer Noppe, Krone aus 1–3 Scheiben 18674 und
+Kuppel 4740, um eine halbe Noppe versetzt zentriert (<code>Modell.tree</code>). Alle Teile tragen dieselbe
+<code>baum</code>-Nummer.</td></tr>
+<tr><td>98283 / 15533 Mauerwerkstein 1 × 2 / 1 × 4</td><td>Mauerseite bei lokal −z: rot 0 zeigt nach vorn (−Z),
+rot 2 nach hinten, rot 1 nach links (−X), rot 3 nach rechts (+X). <code>wall_course</code> dreht nach außen.</td></tr>
+<tr><td>2877 Stein 1 × 2 mit Rillen</td><td>Rillenseite bei lokal <b>+z</b> (umgekehrt zum Mauerwerk).</td></tr>
+<tr><td>3043 / 3044b Dachsteine doppelt</td><td>First entlang x.</td></tr>
+<tr><td>2335 Fahne 2 × 2</td><td>ragt nach lokal +z; rot 3 → ragt nach −X. Clip an der Stange 87994.</td></tr>
+<tr><td>87994 Stange 3 L</td><td>steckt in der offenen Noppe von 85861; Ursprung am oberen Ende, 60 LDU lang.</td></tr>
+</table>
+
+<h2 id="entwurf">6 Entwurfsregeln</h2>
+<ul>
+<li><b>Verzahnung:</b> <code>pack</code> nimmt große Rechtecke zuerst und bevorzugt solche, die mehrere Teile der
+Lage darunter überbrücken. Vorzugsrichtung (<code>prefer</code>) von Lage zu Lage wechseln.</li>
+<li><b>Mauern:</b> einreihige Außenmauer aus Mauerwerksteinen, Fugen versetzt (<code>phase</code> 0/1 und
+<code>prefer</code> wechseln), dahinter eine schwarze Stützreihe für das Hofdeck. Unterste Lage, die hinter dem
+Gelände verschwindet, aus glatten Steinen.</li>
+<li><b>Große Platten auf wenigen Stützen kippen.</b> Unter Deckplatten Säulen 2 × 2 (Steine 3003) auf einem Raster
+und zusätzlich überall, wo eine Platte auf weniger als 2 getragenen Zellen liegt (<code>Modell.stuetzen</code>).
+Die Gegenprobe „ohne Stützen“ zeigt, dass der Prüfer das merkt.</li>
+<li><b>Gelände ohne Klippen:</b> jede Zelle höchstens eine Platte unter ihrem höchsten Nachbarn
+(<code>gelaende_glaetten</code>); am Mauerfuß und an Wegen feste Höhen.</li>
+<li><b>Bäume</b> mit mindestens 2 Zellen Abstand zu Mauern, Wegen und untereinander; Zufall mit festem Startwert
+(Sparrenburg: 1879), damit der Entwurf reproduzierbar bleibt. Die Schauseite vorn bleibt frei.</li>
+<li><b>Bedruckte Teile</b> tragen <code>druck: "Schlüssel"</code>; Beschreibung und Decal stehen in
+<code>projekt.json "druck"</code>.</li>
+</ul>
+
+<h2 id="pruefung">7 Die Prüfung</h2>
+<p><code>minibau.pruefung.pruefe()</code> arbeitet nur mit der LDraw-Geometrie, nicht mit der Buchführung des
+Packers – so kann sie Fehler des Entwurfs finden.</p>
+<table>
+<tr><th>#</th><th>Prüfung</th><th>Wie</th></tr>
+<tr><td>1</td><td>Kollisionen</td><td>Körper ohne Noppen auf einem Raster halbe Noppe × Platte; runde Teile als Kreis.
+Toleranz beim Runden 1e-2 (1e-6 hat runde Teile zerbrochen).</td></tr>
+<tr><td>2</td><td>Verbindungen</td><td>Noppe oben trifft Gegenstück oder Röhre des Teils darüber (gleiche Höhe,
+gleiches x/z); Stange in offener Noppe und Fahnenclip über die Lage (<code>SONDER_VERBINDUNGEN</code>).</td></tr>
+<tr><td>3</td><td>ein Stück</td><td>jedes Teil hängt über Verbindungen an den Grundplatten.</td></tr>
+<tr><td>4</td><td>Bauabfolge</td><td>in Schrittfolge hält jedes Teil an etwas schon Verbautem und lässt sich von oben
+aufsetzen (nichts Verbautes darüber; runde Teile auch hier als Kreis).</td></tr>
+<tr><td>5</td><td>Kippen</td><td>Schwerpunkt über den haltenden Noppen (± halbe Noppe); Hinweis bei Halt an nur
+1 Noppe, außer rundes Teil mittig darauf; Fehler bei Achsloch-Teilen nur auf der Mittelnoppe.</td></tr>
+</table>
+<h3>Fehlermeldungen lesen</h3>
+<ul>
+<li><b>„von oben verdeckt“</b>: ein Teil darüber wurde in einem früheren Schritt gesetzt – Schrittplan ändern
+(z. B. Lage-Filter), nicht den Prüfer.</li>
+<li><b>„hält an nichts, das schon verbaut ist“</b>: das Teil kommt vor seinem Träger – meist Kronen vor dem Stamm
+oder Dach vor den Wänden.</li>
+<li><b>„lose“</b>: keine Verbindung zur Grundplatte – oft eine halbe Noppe versetzt oder eine Platte zu hoch.</li>
+<li><b>„kippt“</b>: Platte ragt über ihre Halt-Noppen hinaus – Stütze oder Gegengewicht einbauen.</li>
+</ul>
+
+<h2 id="gegenprobe">8 Gegenprobe – erst dann gilt „0 Fehler“</h2>
+<div class="box bad">Ein Prüfer, der nie Fehler findet, beweist nichts. Jeden Prüfer mit absichtlich eingebauten
+Fehlern prüfen, bevor man seinem „0 Fehler“ glaubt. Ein Modell nie „geprüft“ oder „getestet“ nennen ohne diese
+Gegenprobe – und auch dann nur im Sinne der Prüfungen aus Abschnitt 7.</div>
+<table>
+<tr><th>Fehlermodell (Sparrenburg)</th><th>Ergebnis des Prüfers</th></tr>
+<tr><td>1 Kuppel schwebt eine Platte zu hoch</td><td>1 Fehler: lose</td></tr>
+<tr><td>2 zwei Mauerwerksteine überlappen</td><td>1 Fehler: Kollision</td></tr>
+<tr><td>3 Platte 1 × 4 ragt über den Rand</td><td>1 Fehler: kippt</td></tr>
+<tr><td>4 Hofdeck ohne Stützen</td><td>2 Fehler: kippt</td></tr>
+<tr><td>5 Teil um eine halbe Noppe verschoben</td><td>6 Fehler: Kollision, lose</td></tr>
+</table>
+<p>Für jedes neue Modell erzeugt <code>mb.py gegenprobe PROJEKT --erzeugen</code> vier Fehler, die durch ihre
+Konstruktion sicher Fehler sind: höchstes Teil angehoben (lose), Teil doppelt (Kollision), Platte 1 × 4 auf einer
+Randnoppe, drei Noppen über den Rand (kippt), Teil um eine halbe Noppe verschoben. Modellspezifische Fehler (z. B.
+„ohne Stützen“) zusätzlich von Hand in <code>gegenprobe/</code> ablegen.</p>
+
+<h2 id="nicht">9 Was nicht geprüft wird</h2>
+<div class="box warn">
+<p><b>Niemand hat das Modell bisher physisch gebaut.</b> „0 Fehler“ heißt nur: die Geometrie aus der LDraw-Bibliothek
+widerspricht den fünf Prüfungen nicht. Nicht geprüft werden:</p>
+<ul>
+<li>Klemmkraft – ob eine Verbindung mit 1–2 Noppen beim Hochheben hält; Belastung, Stöße, Transport;</li>
+<li>Farbverfügbarkeit – ob es das Teil in dieser Farbe gibt (BrickLink-Katalog, Hersteller der Klemmbausteine);</li>
+<li>Handzugang – ob Finger oder Werkzeug an die Stelle kommen, besonders im Hof zwischen Mauern;</li>
+<li>reale Toleranzen – Spiel und Maßhaltigkeit verschiedener Hersteller, verzogene große Platten;</li>
+<li>Haftung und Lage der Aufkleber/Drucke, Aussehen und Wiedererkennbarkeit;</li>
+<li>ob die Bauschritte für Kinder verständlich sind.</li>
+</ul>
+<p>Vor dem Verkauf: Prototyp aus echten Teilen bauen und von jemand anderem nach der Anleitung bauen lassen.</p>
+</div>
+
+<h2 id="schritte">10 Bauschritte und Beutel</h2>
+<p>Der Schrittplan ist Datenmaterial in <code>projekt.json "schritte"</code>; jeder Eintrag nimmt die noch freien
+Teile, auf die sein Filter passt:</p>
+<pre><code>{"beutel": 1, "titel": "Hang, erste Lage", "filter": {"grp": "Gelände", "lage": [1, 1]},
+ "teilen": "zone", "max": 16}
+{"beutel": 4, "titel": "Wald am Sparrenberg", "filter": {"grp": "Bäume"},
+ "teilen": "zone", "max": 24, "zusammen": "baum"}</code></pre>
+<ul>
+<li>Filter: <code>lage</code> = untere Plattenlage von–bis; jedes andere Feld = Wert oder Liste; <code>feld_nicht</code> = ausgeschlossen.</li>
+<li>Von unten nach oben, Details zuletzt. Große Lagen nach <code>seite</code> (links/rechts) oder <code>zone</code>
+(vorn/links/rechts/hinten, Grenzen in <code>"zonen"</code>) teilen, höchstens <code>max</code> Teile je Schritt.</li>
+<li><b>Teile eines Baums bleiben zusammen</b> (<code>"zusammen": "baum"</code>). Die Zone eines Baums richtet sich
+nach seinem untersten Teil, dem Stamm – sonst landet eine Krone in einem anderen Schritt als ihr Stamm. Innerhalb
+eines Schritts setzt die Prüfung nach Lage, also Stamm vor Krone.</li>
+<li>Sparrenburg: 47 Schritte, 1–23 Teile je Schritt, 4 Beutel (109 / 159 / 60 / 194 Teile).</li>
+</ul>
+
+<h2 id="render">11 Renders mit Blender</h2>
+<ul>
+<li>Blender 4.3, Cycles, echte LDraw-Meshes, AgX-Farbtransformation („AgX – Base Contrast“), drei Flächenlichter,
+hellgrauer Boden. Kamera und Licht skalieren mit der Grundfläche.</li>
+<li><b>Der Cycles-Denoiser schreibt auf diesem Laptop schwarze Bilder, und Blender endet trotzdem mit 0.</b> Denoising
+bleibt aus; <code>render()</code> misst die mittlere Helligkeit und verweigert schwarze Bilder. Jedes Bild trotzdem ansehen.</li>
+<li>Bedruckte Teile: Decals als texturierte Flächen knapp über der Oberseite (<code>fliese_oben</code>) bzw. beidseitig
+auf dem Fahnenblatt (<code>fahne</code>). Bilder macht <code>mb.py decals</code> mit PIL.</li>
+<li>Blender nur unter <code>flock _tools/.gpu.lock</code> (machen die Befehle selbst) und mit Timeout; erst
+kleine Vorschauen (8–16 Samples, 640 px), wenige Durchläufe. LuaLaTeX läuft unter <code>_tools/.ram.lock</code>.</li>
+<li>Viele Bilder in <b>einer</b> Blender-Sitzung (<code>schrittbilder</code>, <code>teilbilder</code>): das Modell wird
+einmal geladen, je Schritt werden spätere Teile ausgeblendet und frühere gedimmt (0,6 · Farbe + 0,25).</li>
+<li>Einzelne Anleitungsbilder: <code>step</code>-Ansicht, <code>--bis N</code> zeigt nur Schritte ≤ N,
+<code>--hervorheben N</code> dimmt frühere Schritte. Kameras: step (−35°, 36°, 60 mm, Ziel 2,0, Abstand 66),
+detail (−25°, 16°, 100 mm, Ziel z 6,5, Abstand 72).</li>
+<li>Renders sind <b>keine Produktfotos</b> und werden überall als Render bezeichnet.</li>
+</ul>
+
+<h2 id="export">12 Exporte, Anleitung, Kalkulation, Webseite</h2>
+<table>
+<tr><th>Befehl</th><th>Ergebnis</th><th>Wissen</th></tr>
+<tr><td><code>ldraw</code></td><td><code>out/&lt;slug&gt;.ldr</code></td><td><code>0 STEP</code> nach jedem Schritt, Kommentar
+<code>0 // Schritt N (Beutel B): Titel</code>, bedruckte Teile als unbedrucktes Grundteil mit <code>0 // bedruckt: …</code>;
+Zeilenende CRLF. Öffnet in BrickLink Studio, LeoCAD, LDView.</td></tr>
+<tr><td><code>rueckpruefung</code></td><td><code>work/aus_ldr.json</code></td><td><b>Geprüft wird, was veröffentlicht wird:</b> die
+.ldr-Datei wird zurückgelesen, mit <code>modell.json</code> verglichen und durch den Prüfer geschickt (Sparrenburg: 522 Teile,
+676 Verbindungen, 0 Fehler). Ein Fehler beim Schreiben (Rundung, Drehmatrix, vergessene Teile) fiele sonst nicht auf.</td></tr>
+<tr><td><code>parts</code></td><td>Stückliste HTML, CSV, JSON; BrickLink-XML</td><td>Bedruckte Teile werden <b>je Teil</b> gezählt, nicht je
+Teil + Farbe: von 3 schwarzen Fliesen 2 × 6 ist nur 1 bedruckt (<code>n_druck</code>, „1 davon …“). CSV nur als Maschinendaten.</td></tr>
+<tr><td><code>teilbilder</code>, <code>schrittbilder</code></td><td><code>work/icons/</code>, <code>work/schritte/</code></td><td>Je
+<b>eine</b> Blender-Sitzung für alle Icons bzw. alle Schritte (Orthokamera, transparenter Hintergrund bei Icons). Schrittbilder
+als JPG Qualität 84: mit PNG wurde die Anleitung 94 MB groß, mit JPG 8 MB.</td></tr>
+<tr><td><code>guide</code></td><td>Bauanleitung, LuaLaTeX, A4 quer</td><td>Deckblatt, Beutelübersicht, Trennseite je Beutel, eine Seite
+je Schritt mit Teilekasten (Icon + Anzahl), „Fertig!“, Stückliste mit Bildern, Quellen. <b>fontspec lädt keine Schriften aus einem
+Pfad mit Umlaut</b> → Schriften nach <code>work/tex/fonts/</code> kopieren, <code>Path=./fonts/</code>. In
+<code>[t]</code>-Minipages oben <code>\vspace{0pt}</code>, sonst stehen Bild und Text nicht bündig.</td></tr>
+<tr><td><code>price</code></td><td>Produktblatt + Kalkulation, <code>work/kalkulation.json</code></td><td>Marktvergleich mit URL und
+Lesedatum, eigene Kosten als Spannen günstig/mittel/teuer, Szenarien 500/1.000/2.000 Stück mit eigener Marge und Spanne des
+Händlers. Alle Preise und Vergleichssets stehen in <code>projekt.json "kalkulation"</code>, nicht im Code. In
+%-formatierten Python-Strings wird ein LaTeX-Prozentzeichen als <code>\%%</code> geschrieben (nicht <code>%%%%</code> –
+das wird ein LaTeX-Kommentar).</td></tr>
+<tr><td><code>web</code></td><td><code>out/web/minimodell/</code></td><td>Statische Unterseite: Galerie, Downloads, Stückliste mit Icons.
+<b>Keine Preise</b> – die Website ist nicht-kommerziell. Hochgeladen wird nur auf das ausdrückliche Wort des Nutzers.</td></tr>
+</table>
+<p><code>mb.py produkt PROJEKT</code> erledigt parts → ldraw → rueckpruefung → guide → price → web in einem Zug, sobald Decals
+und Renders da sind; fehlende Bilder meldet es vor dem LaTeX-Lauf. Grundsätze:</p>
+<ul>
+<li>Dokumente als LaTeX-PDF oder HTML, nicht als Markdown; CSV nur als Maschinendaten daneben.</li>
+<li>Preise immer als <b>Spanne mit Quellen und Datum</b>; es ist eine Rechnung, kein Angebot. Der verbindliche Preis braucht das
+Herstellerangebot und ein gebautes Muster.</li>
+<li>Landmark-Texte (Einleitung, Quellen, Produkttext, Webtexte) liegen als Schnipsel in <code>texte/</code>; der Rest ist allgemein.</li>
+</ul>
+
+<h2 id="recht">13 Ehrlichkeit und offene Rechtsfragen</h2>
+<div class="box">
+<ul>
+<li>Renders sind Renders, keine Fotos. Preise sind Kalkulationen mit Spannen. Nichts als „geprüft“ oder „getestet“
+bezeichnen, was nicht wirklich geprüft ist (Gegenprobe!).</li>
+<li>Offen für einen verkauften Bausatz: <b>EN 71 / CE-Kennzeichnung</b> (Spielzeugsicherheit, Kleinteile),
+<b>GPSR</b> (Produktsicherheitsverordnung: Hersteller, Kontakt, Sicherheitsinformationen),
+<b>VerpackG / LUCID</b> (Verpackungsregister), <b>EAN/GTIN</b>. Keines davon ist erledigt.</li>
+<li>Sprache: „Klemmbausteine“, „Klemmbaustein-Modell“ – nie „LEGO-Modell“, auch nicht in LDraw-Titeln, LIESMICH und
+Zip-Namen. Marken nur als Preisquelle oder Kompatibilitätshinweis.</li>
+</ul>
+</div>
+
+<h2 id="checkliste">14 Checkliste für ein neues Wahrzeichen</h2>
+<ol>
+<li><code>examples/sparrenburg/</code> in einen neuen Projektordner kopieren; <code>projekt.json</code> (Name, Ort,
+Grundfläche, Quellen, Druck) anpassen.</li>
+<li>Quellen holen, Gelände/Höhen auf das Raster abtasten, nach <code>daten/</code> legen.</li>
+<li>Plan in <code>entwurf.py</code> zeichnen, <code>plan_text()</code> ansehen; Maßstab im Kopf der Datei notieren.</li>
+<li>Entwurf bauen, <code>pruefe</code> bis 0 Fehler, Hinweise lesen.</li>
+<li><code>gegenprobe --erzeugen</code> plus mindestens ein modellspezifisches Fehlermodell: alle müssen durchfallen.</li>
+<li>Schrittplan in <code>projekt.json</code>, <code>schritte</code>, erneut <code>pruefe</code> (Bauabfolge).</li>
+<li>Decals, kleine Vorschau-Renders, ansehen; dann Endrenders.</li>
+<li>Exporte, Anleitung, Kalkulation; Produktblatt; offene Punkte (Abschnitt 9 und 13) ausdrücklich nennen.</li>
+<li><code>rueckpruefung</code> nach jedem Export: die veröffentlichte Datei muss dieselben Teile haben und bestehen.</li>
+<li><code>tests/test_minibau.py</code> laufen lassen, wenn am Paket etwas geändert wurde.</li>
+</ol>
+
+<h2 id="konfig">15 projekt.json</h2>
+<table>
+<tr><th>Schlüssel</th><th>Bedeutung</th></tr>
+<tr><td><code>name</code>, <code>ort</code>, <code>untertitel</code></td><td>Texte für Decals, Anleitung, Produktblatt</td></tr>
+<tr><td><code>grundflaeche</code></td><td>[NX, NZ] in Noppen, Standard [32, 24]</td></tr>
+<tr><td><code>massstab</code>, <code>quellen</code></td><td>Dokumentation des Maßstabs und der Datenquellen</td></tr>
+<tr><td><code>grundplatten</code></td><td>Teilenummern, die als Grundplatte zählen (Standard 91405, 92438)</td></tr>
+<tr><td><code>zonen</code></td><td>{mitte, vorn, hinten}: Grenzen für <code>seite</code>/<code>zone</code></td></tr>
+<tr><td><code>schritte</code></td><td>Schritt- und Beutelplan (Abschnitt 10)</td></tr>
+<tr><td><code>druck</code></td><td>{Schlüssel: {pid, c, beschreibung, decal: {art, bild[, bild_hinten]}}}</td></tr>
+<tr><td><code>decals</code></td><td>Liste der Generatoren (<code>namensschild</code>, <code>sparren_fahne</code>, eigene in <code>decals.py</code>)</td></tr>
+<tr><td><code>render</code></td><td>{detail_ziel: [x, z, h]} Zielpunkt der Detailansicht in Noppen</td></tr>
+<tr><td><code>teile</code>, <code>farben</code>, <code>rund</code>, <code>ohne_hohlraum</code></td><td>Erweiterungen des Katalogs für dieses Projekt</td></tr>
+<tr><td><code>modell</code>, <code>entwurf</code>, <code>gegenprobe</code></td><td>andere Dateinamen als <code>work/modell.json</code>, <code>entwurf.py</code>, <code>gegenprobe/</code></td></tr>
+</table>
+
+<h2 id="kennzahlen">16 Kennzahlen Sparrenburg (Referenz für die Tests)</h2>
+<table>
+<tr><td>Teile / Sorten (Teil + Farbe)</td><td>522 / 91</td></tr>
+<tr><td>Verbindungen laut Prüfer</td><td>676, ein Stück, 0 Fehler, 0 Hinweise</td></tr>
+<tr><td>Bauschritte / Beutel</td><td>47 / 4</td></tr>
+<tr><td>Gruppen</td><td>Bäume 164, Gelände 97, Mauer 91, Bastei 35, Mauerkrone 31, Stütze 24, Restaurant 18, Rondell 15,
+Turm 12, Burghof 10, Wege 9, Namensleiste 7, Grundplatte 4, Ruine 4, Tor 1</td></tr>
+<tr><td>Bäume</td><td>41 (11 im Hof und auf den Basteien, 30 am Hang)</td></tr>
+<tr><td>Rückprüfung der .ldr</td><td>522 Teile, 676 Verbindungen, 0 Fehler, keine Abweichung zu modell.json</td></tr>
+<tr><td>Bauanleitung / Produktblatt</td><td>59 Seiten, 8,6 MB (JPG-Schrittbilder) / 2 Seiten</td></tr>
+</table>
+<p>Das Beispiel <code>examples/sparrenburg</code> erzeugt diese Datei Byte für Byte wie die ursprüngliche Pipeline;
+die Tests prüfen das bei jedem Lauf.</p>
+
+<footer>minibau 0.1 · Handbuch zum Arbeitsablauf · Ordner <code>Minibau/</code> · Entwicklerhinweise in README.md</footer>
+</main>
+</body>
+</html>

@@ -1,12 +1,14 @@
 """The parts dialog: every part Legolize it can lay (lego_engine.catalogues), a checkbox each, limited to the range
-chosen on top - Standard (every part, to print), LEGO or BlueBrixx. Parts outside the range are greyed out; parts in
-it can be switched off one by one. The makers' websites are linked for parts, colours, prices and stock; the
-trademark notice is at the bottom."""
+chosen on top - Standard (every part, to print), LEGO, BlueBrixx or LeoCAD (the parts its library has; the column
+shows their LDraw numbers). Parts outside the range are greyed out; parts in it can be switched off one by one. The
+makers' websites are linked for parts, colours, prices and stock; "LeoCAD catalogue..." opens the whole library
+(lego_gui.leocad_dialog); the trademark notice is at the bottom."""
 from typing import Iterable, Set
 
 from PyQt5 import QtCore, QtWidgets
 
 from lego_engine.catalogues import CATALOGUES, GROUPS, NOTICE, available
+from lego_engine.ldraw_catalogue import ldraw_parts
 
 ALWAYS = {"1x1"}                     # fills any cell: always there
 
@@ -48,11 +50,20 @@ class PartsDialog(QtWidgets.QDialog):
         self.tree.setToolTip("untick a part to leave it out; greyed out: not in the chosen range")
         self.have = {n: available(n, unit) for n in makers}
         self.items = {}
+
+        def mark(n, pid):
+            if pid not in self.have[n]:
+                return "-"
+            if n == "leocad":                                    # the LDraw number(s) instead of a cross
+                got = ldraw_parts(pid, unit)
+                return "+".join(got) if got else "x"
+            return "x"
+
         for group, parts in GROUPS(unit):
             top = QtWidgets.QTreeWidgetItem(self.tree, [group])
             top.setFlags(top.flags() | QtCore.Qt.ItemIsUserCheckable | QtCore.Qt.ItemIsAutoTristate)
             for pid, label in parts:
-                it = QtWidgets.QTreeWidgetItem(top, [label, pid] + ["x" if pid in self.have[n] else "-" for n in makers])
+                it = QtWidgets.QTreeWidgetItem(top, [label, pid] + [mark(n, pid) for n in makers])
                 it.setFlags(it.flags() | QtCore.Qt.ItemIsUserCheckable)
                 for col in range(2, 2 + len(makers)):
                     it.setTextAlignment(col, QtCore.Qt.AlignCenter)
@@ -70,6 +81,10 @@ class PartsDialog(QtWidgets.QDialog):
             b.clicked.connect(slot)
             row.addWidget(b)
         row.addStretch(1)
+        b = QtWidgets.QPushButton("LeoCAD catalogue...")
+        b.setToolTip("every part in LeoCAD's parts library, searchable")
+        b.clicked.connect(self._leocad)
+        row.addWidget(b)
         root.addLayout(row)
         notice = QtWidgets.QLabel(NOTICE + " " + " · ".join(f'<a href="{c.url}">{c.label}</a>'
                                                             for c in CATALOGUES.values() if c.url))
@@ -84,6 +99,10 @@ class PartsDialog(QtWidgets.QDialog):
         root.addWidget(buttons)
         self._fill()
         self.tree.expandAll()
+
+    def _leocad(self):
+        from .leocad_dialog import LeoCadDialog
+        LeoCadDialog(self).exec_()
 
     def parts_range(self) -> str:
         return self.range.currentData()

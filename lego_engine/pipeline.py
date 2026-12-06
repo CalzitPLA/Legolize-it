@@ -72,7 +72,7 @@ class LegoSettings:
                                            # always ("on") or never ("off")
     technic_colours: Tuple[Tuple[str, Tuple[str, ...]], ...] = ()   # artsy: per Technic part (lego_engine.technic) the
                                            # colours a shop sells it in - axle stacks use only those; () = any
-    parts_range: str = "standard"          # the parts' range (lego_engine.catalogues): standard, lego, bluebrixx -
+    parts_range: str = "standard"          # the parts' range (lego_engine.catalogues): standard, lego, bluebrixx, leocad -
                                            # a record of the choice; `sizes` and `parts_off` carry what it means
     parts_off: Tuple[str, ...] = ()        # single parts left out (ids of lego_engine.catalogues: "tile_4x2", "bar_5",
                                            # "round_1", "curve_2x1", "gear_24", "axle_32", "support_1x1", "2x4" ...)

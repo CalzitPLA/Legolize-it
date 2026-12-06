@@ -1,7 +1,8 @@
 """The parts catalogue: every part Legolize it can lay, and the makers' ranges a model can be limited to.
 
     GROUPS(unit)                    every part, grouped: [(group, [(id, label), ...]), ...]
-    CATALOGUES[name]                Catalogue(name, label, url, note): standard (print your own), lego, bluebrixx
+    CATALOGUES[name]                Catalogue(name, label, url, note): standard (print your own), lego, bluebrixx,
+                                    leocad (the parts in LeoCAD's library - lego_engine.ldraw_catalogue has all of it)
     available(name, unit)           the ids in that range
     restrict(name, unit, off=())    (sizes, parts_off) for LegoSettings: the brick sizes to use, and every other part
                                     left out - outside the range, or switched off by hand (`off`)
@@ -14,8 +15,10 @@ The makers' ranges are kept to the facts Legolize it needs - which sizes and par
 pictures, prices or descriptions of theirs: for those, and for colours and stock, their websites (`url`). The LEGO
 range is the one read at LEGO Pick a Brick on 2026-11-24 (sizes and part types only); BlueBrixx's comes from the
 part-pack catalogue (lego_engine.shop: an own `shop crawl`, else the bundled snapshot), which covers standard bricks
-and plates only - other BlueBrixx parts are not in the data, see the website. Shaped pieces (slopes, curves, round
-corners, domes) are Legolize it's own shapes, printed; they are not checked against a maker's range.
+and plates only - other BlueBrixx parts are not in the data, see the website. The LeoCAD range is the parts of
+Legolize it that LeoCAD's parts library (the LDraw Parts Library, CC BY 4.0) has, with their LDraw numbers
+(lego_engine.ldraw_catalogue.ldraw_parts). Shaped pieces (slopes, curves, round corners, domes) are Legolize it's own
+shapes, printed; they are not checked against a maker's range.
 """
 from dataclasses import dataclass
 from typing import Dict, Iterable, List, Optional, Set, Tuple
@@ -24,7 +27,9 @@ from .shapes import BAR_LENGTHS, BOTANICAL, CATALOGUE as SHAPES, FAMILIES, TILE_
 
 NOTICE = ("LEGO\u00ae and Technic\u2122 are trademarks of the LEGO Group, which does not sponsor, authorise or endorse "
           "this software. BlueBrixx\u2122 is a trademark of its owner, who is not affiliated with this software either. "
-          "Part numbers only identify parts; for parts, colours, prices and stock see the makers' websites.")
+          "Part numbers only identify parts; for parts, colours, prices and stock see the makers' websites. The "
+          "LeoCAD catalogue's titles and numbers come from the LDraw\u2122 Parts Library (library.ldraw.org), CC BY 4.0; "
+          "LDraw is a trademark of the Estate of James Jessiman.")
 # (R) only for LEGO, a registered trademark for certain; (TM) for the others - (R) on a mark that is not registered
 # can itself be misleading (in Germany: UWG), (TM) only says it is a trademark. TRADEMARKS.md says the same at length.
 
@@ -47,6 +52,10 @@ CATALOGUES: Dict[str, Catalogue] = {
     "bluebrixx": Catalogue("bluebrixx", "BlueBrixx", "https://www.bluebrixx.com",
                            "the brick and plate sizes in BlueBrixx's part packs (the shop catalogue: an own crawl, "
                            "else the bundled snapshot); other BlueBrixx parts are not in the data - see the website"),
+    "leocad": Catalogue("leocad", "LeoCAD", "https://www.leocad.org",
+                        "the parts LeoCAD's parts library has (the LDraw Parts Library: lego_engine.ldraw_catalogue, "
+                        "the whole catalogue of every part in it) - to build the model again in LeoCAD; the shaped "
+                        "pieces are Legolize it's own and not in it"),
 }
 
 # brick / plate sizes Legolize it offers (short side first)
@@ -123,6 +132,9 @@ def available(name: str, unit: str = "plate") -> Set[str]:
         bars = {f"bar_{L}" for L in BAR_LENGTHS}
         technic = {k for k, _n, _r in _technic()}
         return sizes | tiles | bars | {"round_1"} | technic | set(BOTANICAL)
+    if name == "leocad":
+        from .ldraw_catalogue import ldraw_parts
+        return {i for i in ids if i == "1x1" or ldraw_parts(i, unit)}
     return _bluebrixx_sizes(unit)                       # bluebrixx: bricks and plates only (the data has no more)
 
 

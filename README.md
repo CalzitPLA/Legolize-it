@@ -387,7 +387,7 @@ python3 packaging/logo/make_logo.py       # ~1.5 min: examples/golden_teacher.*,
 ## Tests
 
 ```bash
-python3 -m pytest tests -q          # ~9 s; the FreeCAD tests skip without freecadcmd (servers: a stand-in for ssh)
+python3 -m pytest tests -q          # ~15 s; the FreeCAD tests skip without freecadcmd (servers: a stand-in for ssh)
 python3 scripts/check_parts.py <folder of parts> --sample 40 --stl --fcstd   # robustness over many parts
 ```
 
@@ -420,6 +420,44 @@ BlueBrixx™ is a trademark of its owner, who is not affiliated with this softwa
 notice (`catalogues.NOTICE`) wherever it shows or writes the names: the window's *About* (F1) and *Parts* dialog,
 `legolize-it --help` and the command lines' help, the installer, the building manual's title page, the order lists,
 the STL stack's README.txt and the FreeCAD document's comment.
+
+## The LeoCAD catalogue
+
+The whole parts catalogue of [LeoCAD](https://www.leocad.org) comes with Legolize it: every part in LeoCAD's parts
+library (the LDraw Parts Library) - 18,297 parts, 15,077 of them in LeoCAD's part list - with number, title, category,
+keywords and measurements read from the geometry (footprint in studs, height in plates, studs on top, tubes
+underneath). The snapshot (`lego_engine/data/leocad_catalogue.json.gz`, 0.6 MB) was read on 2026-12-06 from Debian's
+`ldraw-parts-free` 2502 (LDraw's release 2025-02, LeoCAD 23.03); `build` reads the library on your computer instead
+(LeoCAD's, `$LDRAWDIR`, `/usr/share/ldraw`, `~/ldraw` or `--library DIR`) into `~/.cache/legolize-it/`.
+
+```bash
+legolize-it leocad search slope 45 2 x        # or: python3 -m lego_engine.ldraw_catalogue search ...
+legolize-it leocad search --category Technic gear
+legolize-it leocad info 3001                  # one part: title, category, box in LDU, w x d, plates, studs, tubes
+legolize-it leocad stats                      # size, source, licence, parts per category
+legolize-it leocad build [--library DIR]      # read a library again (a newer LDraw release, LeoCAD's own)
+legolize-it cli part.step --range leocad      # only the parts LeoCAD's library has: the model can be built in LeoCAD
+```
+
+In the window: *Parts ...* has a LeoCAD column with the LDraw numbers of Legolize it's parts and the range *LeoCAD*;
+*LeoCAD catalogue ...* opens the whole library, searchable by words, numbers and category. The range holds the
+bricks, plates and tiles whose plain part the library has, the round 1x1, the flower and leaf plates, the bars (bar +
+two clip plates 4085c) and the Technic parts it has; the shaped pieces are Legolize it's own (printed) and not in it.
+Not in Debian's free library (it leaves out parts that may not be passed on): among others plate 8x8, bricks 2x12,
+4x4, 4x8 and 6x6 to 6x12, gears 24 and 40, axles 5, 7, 16 and 32 - a build from LDraw's complete library adds what
+LDraw has.
+
+Titles, numbers and measurements come from the LDraw™ Parts Library ([library.ldraw.org](https://library.ldraw.org)),
+licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (see the library's CAreadme.txt); the
+snapshot records its source and date, and the window and `stats` show them.
+
+## Background: from a landmark to a mini kit
+
+[`docs/WISSEN.html`](docs/WISSEN.html) (German) is the handbook of *minibau*, the pipeline that turns a landmark into
+a checked mini kit of bricks: design on a stud grid, the stud and build-order check with planted faults, steps and
+bags, LDraw export read back and checked again, Blender renders, the LaTeX building guide and the web page. The
+package itself is not part of this repository; the lessons (LDraw numbers that moved, round parts, renders, fonts in
+LuaLaTeX) apply here too.
 
 ## Limits
 
